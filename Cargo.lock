@@ -957,7 +957,7 @@ dependencies = [
 
 [[package]]
 name = "emerald-paratime"
-version = "11.0.0"
+version = "12.0.0-testnet"
 dependencies = [
  "oasis-runtime-sdk",
  "oasis-runtime-sdk-evm",

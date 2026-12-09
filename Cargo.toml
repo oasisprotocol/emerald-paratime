@@ -1,7 +1,7 @@
 [package]
 name = "emerald-paratime"
-version = "11.0.0"
-authors = ["Oasis Protocol Foundation <info@oasisprotocol.org>"]
+version = "12.0.0-testnet"
+authors = ["Oasis Protocol Foundation <info@oasis.net>"]
 edition = "2021"
 license = "Apache-2.0"
 resolver = "2"

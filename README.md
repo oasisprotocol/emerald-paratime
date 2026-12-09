@@ -14,7 +14,7 @@ This is the Emerald ParaTime, an official EVM-compatible
 [Oasis Protocol Foundation]'s ParaTime for the [Oasis Network] built using the
 [Oasis SDK].
 
-[Oasis Protocol Foundation]: https://oasisprotocol.org/
+[Oasis Protocol Foundation]: https://oasis.net/
 [Oasis Network]: https://docs.oasis.dev/oasis-network-primer/
 [Oasis SDK]: https://github.com/oasisprotocol/oasis-sdk
 
