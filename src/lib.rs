@@ -40,7 +40,7 @@ const fn chain_id() -> u64 {
 const fn state_version() -> u32 {
     if is_testnet() {
         // Testnet.
-        4
+        5
     } else {
         // Mainnet.
         4
