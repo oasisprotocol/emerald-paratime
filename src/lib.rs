@@ -4,8 +4,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use oasis_runtime_sdk::{
-    self as sdk, config, modules,
-    types::token::{BaseUnits, Denomination},
+    self as sdk, config,
+    modules::{self, accounts::API, consensus_accounts::ADDRESS_PENDING_WITHDRAWAL},
+    types::{
+        address::Address,
+        token::{BaseUnits, Denomination},
+    },
     Module, Version,
 };
 use once_cell::unsync::Lazy;
@@ -219,5 +223,47 @@ impl sdk::Runtime for Runtime {
         modules::rewards::Module::set_params(genesis.4.parameters);
         // EVM.
         module_evm::Module::<Config>::set_params(genesis.5.parameters);
+
+        // Correct address balances resulting from the incomplete transaction
+        // in the last normal block (round 22,379,087).
+        type Accounts = modules::accounts::Module;
+
+        // Transfer all funds from the contract to the pending withdrawal address.
+        let amount = BaseUnits(
+            292595702163299000000000,
+            <Config as module_evm::Config>::TOKEN_DENOMINATION,
+        );
+
+        let address = Address::from_bech32("oasis1qpqytvtw7ksssuqfzuzw2yvup6q0tl527yalxpun")
+            .expect("contract address should be valid");
+
+        Accounts::transfer(address, *ADDRESS_PENDING_WITHDRAWAL, &amount)
+            .expect("contract transfer should succeed");
+
+        // Mint the remaining amount.
+        //
+        // TODO: Once the runtime is operational, repay this amount by manually depositing it
+        // to the runtime consensus address.
+        Accounts::mint(*ADDRESS_PENDING_WITHDRAWAL, &amount).expect("mint should succeed");
+
+        // Verify contract balance.
+        let balance =
+            Accounts::get_balance(address, <Config as module_evm::Config>::TOKEN_DENOMINATION)
+                .expect("contract balance should be available");
+
+        if balance != 0 {
+            panic!("contract balance should be zero");
+        }
+
+        // Verify the pending withdrawal address (0.01 ROSE is already available at this address).
+        let balance = Accounts::get_balance(
+            *ADDRESS_PENDING_WITHDRAWAL,
+            <Config as module_evm::Config>::TOKEN_DENOMINATION,
+        )
+        .expect("pending withdrawal balance should be available");
+
+        if balance != amount.amount() * 2 + 10000000000000000 {
+            panic!("pending withdrawal balance should be correct");
+        }
     }
 }
