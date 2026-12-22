@@ -47,7 +47,7 @@ const fn state_version() -> u32 {
         5
     } else {
         // Mainnet.
-        4
+        5
     }
 }
 
